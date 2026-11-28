@@ -21,6 +21,12 @@ optional. Existing configuration and databases are preserved; projects, explicit
 memory edits, verified backups and restore-to-new-file controls are in the UI.
 See [Romanian installation instructions](docs/LOCAL_INSTALL.md).
 
+The [20 November brief](docs/briefs/2026-11-20.md), implemented on 28 November,
+adds an opt-in [fact ledger](docs/MEMORY_LEDGER.md) with source deletion,
+a statistical [router review gate](docs/ROUTER_COMMITMENT.md), a small retrieval
+control, synthetic full-stack replay and bounded [MCP preflight](docs/MCP_BOUNDARY.md).
+The router gate does not activate a live policy and MCP execution remains disabled.
+
 The [13 November brief](docs/briefs/2026-11-13.md) maps implemented traced memory,
 counterevidence, voice admission and mock workflows to their research sources
 and limits. [Evidence cards](docs/EVIDENCE_CARDS.md) preserve v1 journal history

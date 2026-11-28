@@ -26,6 +26,7 @@ from ui.project_binding import (CONTEXT_PROBLEMS, FILE_PROBLEMS, attach_project,
     reset_conversation, create_and_attach_project, restore_and_attach_project,
     memory_history, save_memory, revoke_saved_memory)  # noqa: E402
 from core.project_files import ProjectFileError, create_backup, list_backups  # noqa: E402
+from ui.ledger_panel import render_ledger_panel  # noqa: E402
 
 st.set_page_config(page_title="EAON • conversație locală", page_icon="🎙️", layout="centered")
 st.html("""
@@ -138,12 +139,15 @@ with st.sidebar:
             synapse_url = st.text_input("Adresa locală Synapse", value="http://127.0.0.1:8000")
             collection_id = st.text_input("Colecția Synapse")
             st.caption("Accesul folosește SYNAPSE_TOKEN configurat pe acest calculator.")
+        use_ledger = st.checkbox("Folosește registrul separat de fapte")
+        ledger_path = st.text_input("Fișier registru existent", value="data/facts.db")
         connect_project = st.form_submit_button("Conectează proiectul")
     if connect_project:
         try:
             attach_project(st.session_state, project_db.strip(), project_id.strip(),
                            synapse_url=synapse_url.strip() if use_synapse else None,
-                           collection_id=collection_id.strip() if use_synapse else None)
+                           collection_id=collection_id.strip() if use_synapse else None,
+                           ledger_path=ledger_path.strip() if use_ledger else None)
         except ProjectContextError as exc:
             st.error(CONTEXT_PROBLEMS.get(str(exc), "Nu pot conecta proiectul."))
         else:
@@ -176,91 +180,93 @@ with st.sidebar:
             st.success("Proiect conectat: " + card["title"])
             if card.get("blocked_memories"):
                 st.warning(CONTEXT_PROBLEMS["context_state_contaminated"])
-            with st.expander("Starea proiectului"):
-                goal, task = card["active_goal"], card["next_task"]
-                st.write("Obiectiv: " + (goal["text"] if goal else "Niciun obiectiv activ"))
-                st.write("Următorul pas: " + (task["text"] if task else "Nicio sarcină în așteptare"))
-                labels = {"confirmed": "Confirmat cu sursă", "hypothesis": "Ipoteză", "unknown": "Necunoscut"}
-                for key, memory in card["memories"].items():
-                    st.text(f"{labels[memory['status']]} · {key}\n{memory['text']}")
-                st.caption("Starea este citită din nou la fiecare mesaj. Conversația nu o modifică automat.")
-            with st.expander("Memorie și dovezi"):
-                st.caption("Doar butoanele de mai jos salvează sau revocă. Modificările pornesc o conversație nouă, fără istoricul stării vechi.")
-                try:
-                    records = memory_history(st.session_state)
-                except ProjectFileError as exc:
-                    st.error(FILE_PROBLEMS.get(str(exc), "Nu pot verifica memoria."))
-                else:
-                    for key, memory in records.items():
-                        st.text(f"{key} · revizia {memory['revision']} · {memory['status']} · {memory['lifecycle']}")
-                    plain_keys = [key for key, record in records.items() if "card" not in record and key.split(":", 1)[0].strip().casefold() not in {"skill", "procedure", "procedural"}]
-                    selected_memory = st.selectbox("Memoria de editat", [None, *plain_keys],
-                        format_func=lambda key: "Memorie nouă" if key is None else key)
-                    current_memory = records.get(selected_memory) if selected_memory is not None else None
-                    editor_binding = (str(context.db), context.project_id, selected_memory)
-                    editor = st.session_state.get("memory_editor")
-                    if editor is None or editor["binding"] != editor_binding:
-                        editor = {"binding": editor_binding, "record": current_memory}
-                        st.session_state.memory_editor = editor
-                    previous = editor["record"]
-                    stale_memory = previous is not None and (current_memory is None or current_memory["revision"] != previous["revision"])
-                    if stale_memory:
-                        st.warning("Memoria s-a schimbat de când ai început editarea. Reîncarcă înainte de salvare.")
-                    if selected_memory is not None and st.button("Reîncarcă memoria selectată"):
-                        st.session_state.pop("memory_editor", None)
-                        st.rerun()
-                    with st.form("save_project_memory"):
-                        memory_key = st.text_input("Numele memoriei", value=selected_memory or "", disabled=previous is not None)
-                        memory_text = st.text_area("Textul memoriei", value=previous["text"] if previous else "")
-                        statuses = {"Ipoteză": "hypothesis", "Necunoscut": "unknown", "Confirmat cu dovadă": "confirmed"}
-                        default_status = next((i for i, value in enumerate(statuses.values()) if previous and value == previous["status"]), 0)
-                        memory_status = st.selectbox("Starea memoriei", list(statuses), index=default_status)
-                        keep_sources = st.checkbox("Păstrează dovezile existente", value=previous is not None)
-                        if previous:
-                            st.caption(f"Revizia așteptată: {previous['revision']} · Dovezi existente: {len(previous['sources'])}")
-                        source_uri = st.text_input("Adresa sursei noi (URI)")
-                        source_text = st.text_area("Textul dovezii noi")
-                        save_record = st.form_submit_button("Salvează memorie", disabled=stale_memory)
-                    if save_record:
-                        try:
-                            save_memory(st.session_state, memory_key.strip(), memory_text.strip(),
-                                status=statuses[memory_status], source_uri=source_uri.strip(), source_text=source_text,
-                                expected_revision=previous["revision"] if previous else None, keep_existing_sources=keep_sources)
-                        except ProjectFileError as exc:
-                            st.error(FILE_PROBLEMS.get(str(exc), "Nu pot salva memoria."))
-                        else:
+            render_ledger_panel(st, context)
+            if context.ledger is None:
+                with st.expander("Starea proiectului"):
+                    goal, task = card["active_goal"], card["next_task"]
+                    st.write("Obiectiv: " + (goal["text"] if goal else "Niciun obiectiv activ"))
+                    st.write("Următorul pas: " + (task["text"] if task else "Nicio sarcină în așteptare"))
+                    labels = {"confirmed": "Confirmat cu sursă", "hypothesis": "Ipoteză", "unknown": "Necunoscut"}
+                    for key, memory in card["memories"].items():
+                        st.text(f"{labels[memory['status']]} · {key}\n{memory['text']}")
+                    st.caption("Starea este citită din nou la fiecare mesaj. Conversația nu o modifică automat.")
+                with st.expander("Memorie și dovezi"):
+                    st.caption("Doar butoanele de mai jos salvează sau revocă. Modificările pornesc o conversație nouă, fără istoricul stării vechi.")
+                    try:
+                        records = memory_history(st.session_state)
+                    except ProjectFileError as exc:
+                        st.error(FILE_PROBLEMS.get(str(exc), "Nu pot verifica memoria."))
+                    else:
+                        for key, memory in records.items():
+                            st.text(f"{key} · revizia {memory['revision']} · {memory['status']} · {memory['lifecycle']}")
+                        plain_keys = [key for key, record in records.items() if "card" not in record and key.split(":", 1)[0].strip().casefold() not in {"skill", "procedure", "procedural"}]
+                        selected_memory = st.selectbox("Memoria de editat", [None, *plain_keys],
+                            format_func=lambda key: "Memorie nouă" if key is None else key)
+                        current_memory = records.get(selected_memory) if selected_memory is not None else None
+                        editor_binding = (str(context.db), context.project_id, selected_memory)
+                        editor = st.session_state.get("memory_editor")
+                        if editor is None or editor["binding"] != editor_binding:
+                            editor = {"binding": editor_binding, "record": current_memory}
+                            st.session_state.memory_editor = editor
+                        previous = editor["record"]
+                        stale_memory = previous is not None and (current_memory is None or current_memory["revision"] != previous["revision"])
+                        if stale_memory:
+                            st.warning("Memoria s-a schimbat de când ai început editarea. Reîncarcă înainte de salvare.")
+                        if selected_memory is not None and st.button("Reîncarcă memoria selectată"):
+                            st.session_state.pop("memory_editor", None)
                             st.rerun()
-                    revocable = [key for key, memory in records.items() if memory["lifecycle"] != "revoked"]
-                    if revocable:
-                        revoke_key = st.selectbox("Memoria de revocat", revocable)
-                        revoke_binding = (str(context.db), context.project_id, revoke_key)
-                        revoke_editor = st.session_state.get("memory_revoke_editor")
-                        if revoke_editor is None or revoke_editor["binding"] != revoke_binding:
-                            revoke_editor = {"binding": revoke_binding, "revision": records[revoke_key]["revision"]}
-                            st.session_state.memory_revoke_editor = revoke_editor
-                        stale_revoke = records[revoke_key]["revision"] != revoke_editor["revision"]
-                        if stale_revoke:
-                            st.warning("Memoria de revocat s-a schimbat. Reîncarcă revizia înainte de revocare.")
-                        if st.button("Reîncarcă revizia pentru revocare"):
-                            st.session_state.pop("memory_revoke_editor", None)
-                            st.rerun()
-                        with st.form("revoke_project_memory"):
-                            st.caption(f"Revizia de revocat: {revoke_editor['revision']}")
-                            reason = st.text_input("Motivul revocării")
-                            revoke_record = st.form_submit_button("Revocă memoria", disabled=stale_revoke)
-                        if revoke_record:
+                        with st.form("save_project_memory"):
+                            memory_key = st.text_input("Numele memoriei", value=selected_memory or "", disabled=previous is not None)
+                            memory_text = st.text_area("Textul memoriei", value=previous["text"] if previous else "")
+                            statuses = {"Ipoteză": "hypothesis", "Necunoscut": "unknown", "Confirmat cu dovadă": "confirmed"}
+                            default_status = next((i for i, value in enumerate(statuses.values()) if previous and value == previous["status"]), 0)
+                            memory_status = st.selectbox("Starea memoriei", list(statuses), index=default_status)
+                            keep_sources = st.checkbox("Păstrează dovezile existente", value=previous is not None)
+                            if previous:
+                                st.caption(f"Revizia așteptată: {previous['revision']} · Dovezi existente: {len(previous['sources'])}")
+                            source_uri = st.text_input("Adresa sursei noi (URI)")
+                            source_text = st.text_area("Textul dovezii noi")
+                            save_record = st.form_submit_button("Salvează memorie", disabled=stale_memory)
+                        if save_record:
                             try:
-                                revoke_saved_memory(st.session_state, revoke_key, revoke_editor["revision"], reason.strip())
+                                save_memory(st.session_state, memory_key.strip(), memory_text.strip(),
+                                    status=statuses[memory_status], source_uri=source_uri.strip(), source_text=source_text,
+                                    expected_revision=previous["revision"] if previous else None, keep_existing_sources=keep_sources)
                             except ProjectFileError as exc:
-                                st.error(FILE_PROBLEMS.get(str(exc), "Nu pot revoca memoria."))
+                                st.error(FILE_PROBLEMS.get(str(exc), "Nu pot salva memoria."))
                             else:
                                 st.rerun()
-        if st.button("Deconectează proiectul", use_container_width=True):
+                        revocable = [key for key, memory in records.items() if memory["lifecycle"] != "revoked"]
+                        if revocable:
+                            revoke_key = st.selectbox("Memoria de revocat", revocable)
+                            revoke_binding = (str(context.db), context.project_id, revoke_key)
+                            revoke_editor = st.session_state.get("memory_revoke_editor")
+                            if revoke_editor is None or revoke_editor["binding"] != revoke_binding:
+                                revoke_editor = {"binding": revoke_binding, "revision": records[revoke_key]["revision"]}
+                                st.session_state.memory_revoke_editor = revoke_editor
+                            stale_revoke = records[revoke_key]["revision"] != revoke_editor["revision"]
+                            if stale_revoke:
+                                st.warning("Memoria de revocat s-a schimbat. Reîncarcă revizia înainte de revocare.")
+                            if st.button("Reîncarcă revizia pentru revocare"):
+                                st.session_state.pop("memory_revoke_editor", None)
+                                st.rerun()
+                            with st.form("revoke_project_memory"):
+                                st.caption(f"Revizia de revocat: {revoke_editor['revision']}")
+                                reason = st.text_input("Motivul revocării")
+                                revoke_record = st.form_submit_button("Revocă memoria", disabled=stale_revoke)
+                            if revoke_record:
+                                try:
+                                    revoke_saved_memory(st.session_state, revoke_key, revoke_editor["revision"], reason.strip())
+                                except ProjectFileError as exc:
+                                    st.error(FILE_PROBLEMS.get(str(exc), "Nu pot revoca memoria."))
+                                else:
+                                    st.rerun()
+        if st.button("Deconectează proiectul", width="stretch"):
             detach_project(st.session_state)
             st.rerun()
     with st.expander("Copii de siguranță"):
         backup_folder = st.text_input("Folder pentru copii", value="backups")
-        st.caption("Copiile conțin textul proiectului. Verificarea locală folosește un fișier separat; păstrează ambele fișiere.")
+        st.caption("Copia de aici include doar proiectul clasic, nu registrul separat. Copiile conțin textul proiectului. Verificarea locală folosește un fișier separat; păstrează ambele fișiere.")
         if st.button("Creează copie", disabled=context is None):
             try:
                 copied = create_backup(context.db, backup_folder.strip())
@@ -303,7 +309,7 @@ with st.sidebar:
         st.success("Sherpa gata pentru microfon")
     else:
         st.info("Pentru microfon: Instaleaza-EAON.cmd --voice --download-voice-model")
-    if st.button("Șterge conversația", use_container_width=True):
+    if st.button("Șterge conversația", width="stretch"):
         reset_conversation(st.session_state)
         st.rerun()
     stats = st.session_state.orchestrator.get_stats()

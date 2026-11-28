@@ -13,6 +13,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+.tmp/
+.test-tmp*/
+.verification-*/
 build/
 dist/
 # Private runtime data and exports

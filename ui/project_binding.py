@@ -18,6 +18,9 @@ CONTEXT_PROBLEMS = {
     "context_changed_during_retrieval": "Proiectul s-a schimbat în timpul pregătirii contextului. Trimite mesajul din nou.",
     "context_requires_local_mode": "Proiectele pot fi folosite doar în conversația locală.",
     "context_state_contaminated": "Contra-dovezile au pus memoria în carantină. Revocă sau restaurează explicit înainte de a continua.",
+    "context_ledger_unavailable": "Registrul separat nu este disponibil sau nu trece verificarea.",
+    "context_ledger_conflict": "Registrul conține valori contradictorii cu aceeași prioritate. Rezolvă conflictul înainte de conversație.",
+    "context_ledger_changed": "Faptele s-au schimbat sau au expirat în timpul răspunsului. Răspunsul a fost respins; trimite din nou mesajul.",
 }
 
 FILE_PROBLEMS = {
@@ -53,13 +56,16 @@ def reset_conversation(state):
     state.pop("memory_revoke_editor", None)
 
 
-def attach_project(state, db, project_id, *, synapse_url=None, collection_id=None,
+def attach_project(state, db, project_id, *, synapse_url=None, collection_id=None, ledger_path=None,
                    context_factory=None, orchestrator_factory=None):
     """Prepare and verify the replacement before mutating the current session."""
     context_factory = context_factory or ProjectContext
     orchestrator_factory = orchestrator_factory or Orchestrator
     try:
-        context = context_factory(db, project_id, synapse_url=synapse_url, collection_id=collection_id)
+        options = {"synapse_url": synapse_url, "collection_id": collection_id}
+        if ledger_path is not None:
+            options["ledger_path"] = ledger_path
+        context = context_factory(db, project_id, **options)
         orchestrator = orchestrator_factory(local_only=True, context_session=context)
         context.project_card()
     except (OSError, ValueError, TypeError):
