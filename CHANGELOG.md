@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-28 — 20 November brief implementation
+
+- Add an opt-in separate SQLite fact ledger with temporal/trust resolution,
+  atomic source/fact capture, conflict blocking and transitive source deletion.
+- Isolate ledger chat from legacy memory/history and reject responses whose
+  admitted facts changed or expired during inference; add explicit desktop forms.
+- Add a bounded BM25/cosine retrieval control, a conservative statistical router
+  review gate, and six-stage synthetic memory-to-action replay.
+- Add read-only MCP repository/capability preflight and bounded graph admission;
+  real MCP execution remains unsupported pending verified OS isolation.
+- Preserve the existing keyword router, inference/voice backends and all user stores.
+
 ## 2026-09-20 — EAON project consolidation
 
 - Incorporate the existing Knowledge Gap/ingestion branch with its original commits.

@@ -88,15 +88,18 @@ Examples:
     parser.add_argument("--project-id", help="Existing project to attach to this conversation")
     parser.add_argument("--synapse-url", help="Optional loopback Synapse evidence API")
     parser.add_argument("--collection-id", help="Owned Synapse collection UUID")
+    parser.add_argument("--ledger-db", type=Path, help="Existing separate MemoryLedger; excludes legacy memory, chat history and Synapse")
     parser.add_argument("--require-source", action="append", default=[], help="Required evidence source ID; repeat as needed")
     parser.add_argument("--context-budget", type=int, default=16000, help="Maximum serialized context characters (1000–16000)")
     args = parser.parse_args(argv)
     if bool(args.project_db) != bool(args.project_id):
         parser.error("--project-db and --project-id must be supplied together")
-    if (args.synapse_url or args.collection_id or args.require_source or args.context_budget != 16000) and not args.project_db:
+    if (args.synapse_url or args.collection_id or args.require_source or args.ledger_db or args.context_budget != 16000) and not args.project_db:
         parser.error("context options require --project-db and --project-id")
     if bool(args.synapse_url) != bool(args.collection_id):
         parser.error("--synapse-url and --collection-id must be supplied together")
+    if args.ledger_db and (args.synapse_url or args.require_source):
+        parser.error("--ledger-db cannot mix Synapse or legacy source requirements")
     return args
 
 
@@ -250,7 +253,7 @@ def main() -> int:
     try:
         context = (ProjectContext(args.project_db, args.project_id, budget_chars=args.context_budget,
                    synapse_url=args.synapse_url, collection_id=args.collection_id,
-                   required_source_ids=tuple(args.require_source)) if args.project_db else None)
+                   required_source_ids=tuple(args.require_source), ledger_path=args.ledger_db) if args.project_db else None)
     except ProjectContextError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1

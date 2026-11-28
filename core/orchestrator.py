@@ -206,7 +206,13 @@ class Orchestrator:
             self._error_count += 1
             report = ExecutionReport(ok=False, error=context_error, model_used=decision.model)
         elif snapshot is not None:
-            report = self._execute(prompt, decision, history=history, project_context=snapshot.serialized)
+            report = self._execute(prompt, decision,
+                history=None if bound.isolates_history else history, project_context=snapshot.serialized)
+            try:
+                bound.validate_snapshot(snapshot)
+            except ProjectContextError as exc:
+                report = ExecutionReport(ok=False, error=str(exc), model_used=decision.model)
+                self._error_count += 1
             report.context_summary = {**snapshot.summary, "memory_use": {
                 "memory_delivered": True if report.ok else None,
                 "memory_cited": None, "memory_changed_decision": None,
