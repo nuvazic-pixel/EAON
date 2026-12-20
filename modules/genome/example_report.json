@@ -1,0 +1,653 @@
+{
+  "version": "0.3.0",
+  "capability_gap": "efficient optimal weighted-grid planning",
+  "catalog": [
+    {
+      "repository": "brean/python-pathfinding",
+      "commit": "e271d46f53b39081b5ee33036f875c42f07d5f52",
+      "status": "UNREVIEWED_METADATA_ONLY"
+    },
+    {
+      "repository": "jrialland/python-astar",
+      "commit": "15b3dcf1c699a144e68abfbdb4efec2be4bb25c5",
+      "status": "UNREVIEWED_METADATA_ONLY"
+    }
+  ],
+  "external_code_executed": false,
+  "composition": {
+    "frontier": "heap",
+    "heuristic": "manhattan"
+  },
+  "training_seed": 31415,
+  "holdout_seed": 27182,
+  "training": {
+    "heap+zero": {
+      "passed": 21,
+      "total": 21,
+      "expanded": 1576,
+      "cases": [
+        {
+          "case": "unreachable",
+          "expected": null,
+          "cost": null,
+          "expanded": 3,
+          "verified": true
+        },
+        {
+          "case": "same",
+          "expected": 0,
+          "cost": 0,
+          "expanded": 1,
+          "verified": true
+        },
+        {
+          "case": "weighted-detour",
+          "expected": 4,
+          "cost": 4,
+          "expanded": 5,
+          "verified": true
+        },
+        {
+          "case": "31415-0",
+          "expected": 22,
+          "cost": 22,
+          "expanded": 117,
+          "verified": true
+        },
+        {
+          "case": "31415-1",
+          "expected": 42,
+          "cost": 42,
+          "expanded": 42,
+          "verified": true
+        },
+        {
+          "case": "31415-2",
+          "expected": 16,
+          "cost": 16,
+          "expanded": 65,
+          "verified": true
+        },
+        {
+          "case": "31415-3",
+          "expected": 62,
+          "cost": 62,
+          "expanded": 89,
+          "verified": true
+        },
+        {
+          "case": "31415-4",
+          "expected": 22,
+          "cost": 22,
+          "expanded": 119,
+          "verified": true
+        },
+        {
+          "case": "31415-5",
+          "expected": 74,
+          "cost": 74,
+          "expanded": 55,
+          "verified": true
+        },
+        {
+          "case": "31415-6",
+          "expected": 22,
+          "cost": 22,
+          "expanded": 124,
+          "verified": true
+        },
+        {
+          "case": "31415-7",
+          "expected": 60,
+          "cost": 60,
+          "expanded": 79,
+          "verified": true
+        },
+        {
+          "case": "31415-8",
+          "expected": 20,
+          "cost": 20,
+          "expanded": 104,
+          "verified": true
+        },
+        {
+          "case": "31415-9",
+          "expected": 44,
+          "cost": 44,
+          "expanded": 60,
+          "verified": true
+        },
+        {
+          "case": "31415-10",
+          "expected": 18,
+          "cost": 18,
+          "expanded": 86,
+          "verified": true
+        },
+        {
+          "case": "31415-11",
+          "expected": 66,
+          "cost": 66,
+          "expanded": 118,
+          "verified": true
+        },
+        {
+          "case": "31415-12",
+          "expected": 16,
+          "cost": 16,
+          "expanded": 64,
+          "verified": true
+        },
+        {
+          "case": "31415-13",
+          "expected": 70,
+          "cost": 70,
+          "expanded": 93,
+          "verified": true
+        },
+        {
+          "case": "31415-14",
+          "expected": 18,
+          "cost": 18,
+          "expanded": 82,
+          "verified": true
+        },
+        {
+          "case": "31415-15",
+          "expected": 54,
+          "cost": 54,
+          "expanded": 64,
+          "verified": true
+        },
+        {
+          "case": "31415-16",
+          "expected": 22,
+          "cost": 22,
+          "expanded": 127,
+          "verified": true
+        },
+        {
+          "case": "31415-17",
+          "expected": 70,
+          "cost": 70,
+          "expanded": 79,
+          "verified": true
+        }
+      ]
+    },
+    "heap+manhattan": {
+      "passed": 21,
+      "total": 21,
+      "expanded": 1417,
+      "cases": [
+        {
+          "case": "unreachable",
+          "expected": null,
+          "cost": null,
+          "expanded": 3,
+          "verified": true
+        },
+        {
+          "case": "same",
+          "expected": 0,
+          "cost": 0,
+          "expanded": 1,
+          "verified": true
+        },
+        {
+          "case": "weighted-detour",
+          "expected": 4,
+          "cost": 4,
+          "expanded": 5,
+          "verified": true
+        },
+        {
+          "case": "31415-0",
+          "expected": 22,
+          "cost": 22,
+          "expanded": 91,
+          "verified": true
+        },
+        {
+          "case": "31415-1",
+          "expected": 42,
+          "cost": 42,
+          "expanded": 39,
+          "verified": true
+        },
+        {
+          "case": "31415-2",
+          "expected": 16,
+          "cost": 16,
+          "expanded": 55,
+          "verified": true
+        },
+        {
+          "case": "31415-3",
+          "expected": 62,
+          "cost": 62,
+          "expanded": 72,
+          "verified": true
+        },
+        {
+          "case": "31415-4",
+          "expected": 22,
+          "cost": 22,
+          "expanded": 117,
+          "verified": true
+        },
+        {
+          "case": "31415-5",
+          "expected": 74,
+          "cost": 74,
+          "expanded": 51,
+          "verified": true
+        },
+        {
+          "case": "31415-6",
+          "expected": 22,
+          "cost": 22,
+          "expanded": 117,
+          "verified": true
+        },
+        {
+          "case": "31415-7",
+          "expected": 60,
+          "cost": 60,
+          "expanded": 79,
+          "verified": true
+        },
+        {
+          "case": "31415-8",
+          "expected": 20,
+          "cost": 20,
+          "expanded": 98,
+          "verified": true
+        },
+        {
+          "case": "31415-9",
+          "expected": 44,
+          "cost": 44,
+          "expanded": 52,
+          "verified": true
+        },
+        {
+          "case": "31415-10",
+          "expected": 18,
+          "cost": 18,
+          "expanded": 84,
+          "verified": true
+        },
+        {
+          "case": "31415-11",
+          "expected": 66,
+          "cost": 66,
+          "expanded": 113,
+          "verified": true
+        },
+        {
+          "case": "31415-12",
+          "expected": 16,
+          "cost": 16,
+          "expanded": 41,
+          "verified": true
+        },
+        {
+          "case": "31415-13",
+          "expected": 70,
+          "cost": 70,
+          "expanded": 91,
+          "verified": true
+        },
+        {
+          "case": "31415-14",
+          "expected": 18,
+          "cost": 18,
+          "expanded": 66,
+          "verified": true
+        },
+        {
+          "case": "31415-15",
+          "expected": 54,
+          "cost": 54,
+          "expanded": 51,
+          "verified": true
+        },
+        {
+          "case": "31415-16",
+          "expected": 22,
+          "cost": 22,
+          "expanded": 115,
+          "verified": true
+        },
+        {
+          "case": "31415-17",
+          "expected": 70,
+          "cost": 70,
+          "expanded": 76,
+          "verified": true
+        }
+      ]
+    }
+  },
+  "holdout": {
+    "baseline": {
+      "passed": 21,
+      "total": 21,
+      "expanded": 1256,
+      "cases": [
+        {
+          "case": "holdout-island",
+          "expected": null,
+          "cost": null,
+          "expanded": 1,
+          "verified": true
+        },
+        {
+          "case": "holdout-same",
+          "expected": 0,
+          "cost": 0,
+          "expanded": 1,
+          "verified": true
+        },
+        {
+          "case": "holdout-detour",
+          "expected": 6,
+          "cost": 6,
+          "expanded": 7,
+          "verified": true
+        },
+        {
+          "case": "27182-0",
+          "expected": 18,
+          "cost": 18,
+          "expanded": 83,
+          "verified": true
+        },
+        {
+          "case": "27182-1",
+          "expected": 57,
+          "cost": 57,
+          "expanded": 63,
+          "verified": true
+        },
+        {
+          "case": "27182-2",
+          "expected": 20,
+          "cost": 20,
+          "expanded": 102,
+          "verified": true
+        },
+        {
+          "case": "27182-3",
+          "expected": 42,
+          "cost": 42,
+          "expanded": 58,
+          "verified": true
+        },
+        {
+          "case": "27182-4",
+          "expected": null,
+          "cost": null,
+          "expanded": 76,
+          "verified": true
+        },
+        {
+          "case": "27182-5",
+          "expected": 45,
+          "cost": 45,
+          "expanded": 81,
+          "verified": true
+        },
+        {
+          "case": "27182-6",
+          "expected": null,
+          "cost": null,
+          "expanded": 1,
+          "verified": true
+        },
+        {
+          "case": "27182-7",
+          "expected": 61,
+          "cost": 61,
+          "expanded": 81,
+          "verified": true
+        },
+        {
+          "case": "27182-8",
+          "expected": 14,
+          "cost": 14,
+          "expanded": 43,
+          "verified": true
+        },
+        {
+          "case": "27182-9",
+          "expected": 67,
+          "cost": 67,
+          "expanded": 115,
+          "verified": true
+        },
+        {
+          "case": "27182-10",
+          "expected": 18,
+          "cost": 18,
+          "expanded": 86,
+          "verified": true
+        },
+        {
+          "case": "27182-11",
+          "expected": 41,
+          "cost": 41,
+          "expanded": 62,
+          "verified": true
+        },
+        {
+          "case": "27182-12",
+          "expected": 18,
+          "cost": 18,
+          "expanded": 87,
+          "verified": true
+        },
+        {
+          "case": "27182-13",
+          "expected": null,
+          "cost": null,
+          "expanded": 1,
+          "verified": true
+        },
+        {
+          "case": "27182-14",
+          "expected": 14,
+          "cost": 14,
+          "expanded": 60,
+          "verified": true
+        },
+        {
+          "case": "27182-15",
+          "expected": 46,
+          "cost": 46,
+          "expanded": 55,
+          "verified": true
+        },
+        {
+          "case": "27182-16",
+          "expected": 18,
+          "cost": 18,
+          "expanded": 81,
+          "verified": true
+        },
+        {
+          "case": "27182-17",
+          "expected": 62,
+          "cost": 62,
+          "expanded": 112,
+          "verified": true
+        }
+      ]
+    },
+    "candidate": {
+      "passed": 21,
+      "total": 21,
+      "expanded": 1196,
+      "cases": [
+        {
+          "case": "holdout-island",
+          "expected": null,
+          "cost": null,
+          "expanded": 1,
+          "verified": true
+        },
+        {
+          "case": "holdout-same",
+          "expected": 0,
+          "cost": 0,
+          "expanded": 1,
+          "verified": true
+        },
+        {
+          "case": "holdout-detour",
+          "expected": 6,
+          "cost": 6,
+          "expanded": 7,
+          "verified": true
+        },
+        {
+          "case": "27182-0",
+          "expected": 18,
+          "cost": 18,
+          "expanded": 76,
+          "verified": true
+        },
+        {
+          "case": "27182-1",
+          "expected": 57,
+          "cost": 57,
+          "expanded": 62,
+          "verified": true
+        },
+        {
+          "case": "27182-2",
+          "expected": 20,
+          "cost": 20,
+          "expanded": 98,
+          "verified": true
+        },
+        {
+          "case": "27182-3",
+          "expected": 42,
+          "cost": 42,
+          "expanded": 52,
+          "verified": true
+        },
+        {
+          "case": "27182-4",
+          "expected": null,
+          "cost": null,
+          "expanded": 76,
+          "verified": true
+        },
+        {
+          "case": "27182-5",
+          "expected": 45,
+          "cost": 45,
+          "expanded": 73,
+          "verified": true
+        },
+        {
+          "case": "27182-6",
+          "expected": null,
+          "cost": null,
+          "expanded": 1,
+          "verified": true
+        },
+        {
+          "case": "27182-7",
+          "expected": 61,
+          "cost": 61,
+          "expanded": 81,
+          "verified": true
+        },
+        {
+          "case": "27182-8",
+          "expected": 14,
+          "cost": 14,
+          "expanded": 42,
+          "verified": true
+        },
+        {
+          "case": "27182-9",
+          "expected": 67,
+          "cost": 67,
+          "expanded": 111,
+          "verified": true
+        },
+        {
+          "case": "27182-10",
+          "expected": 18,
+          "cost": 18,
+          "expanded": 82,
+          "verified": true
+        },
+        {
+          "case": "27182-11",
+          "expected": 41,
+          "cost": 41,
+          "expanded": 59,
+          "verified": true
+        },
+        {
+          "case": "27182-12",
+          "expected": 18,
+          "cost": 18,
+          "expanded": 79,
+          "verified": true
+        },
+        {
+          "case": "27182-13",
+          "expected": null,
+          "cost": null,
+          "expanded": 1,
+          "verified": true
+        },
+        {
+          "case": "27182-14",
+          "expected": 14,
+          "cost": 14,
+          "expanded": 60,
+          "verified": true
+        },
+        {
+          "case": "27182-15",
+          "expected": 46,
+          "cost": 46,
+          "expanded": 51,
+          "verified": true
+        },
+        {
+          "case": "27182-16",
+          "expected": 18,
+          "cost": 18,
+          "expanded": 77,
+          "verified": true
+        },
+        {
+          "case": "27182-17",
+          "expected": 62,
+          "cost": 62,
+          "expanded": 106,
+          "verified": true
+        }
+      ]
+    }
+  },
+  "expanded_reduction_pct": 4.78,
+  "decision": "PROPOSE_FOR_HUMAN_REVIEW",
+  "automatically_integrated": false,
+  "limits": [
+    "synthetic 2D grid only",
+    "holdout not used in candidate selection",
+    "external repositories not benchmarked",
+    "no external execution sandbox claimed"
+  ],
+  "sha256": "213e0b1a6125d321164a0028b3ddf67dfd99f24de25ba7f4e2bb67d05081d06a"
+}
