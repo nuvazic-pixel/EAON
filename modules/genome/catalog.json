@@ -1,0 +1,4 @@
+[
+  {"repository": "brean/python-pathfinding", "commit": "e271d46f53b39081b5ee33036f875c42f07d5f52", "status": "UNREVIEWED_METADATA_ONLY"},
+  {"repository": "jrialland/python-astar", "commit": "15b3dcf1c699a144e68abfbdb4efec2be4bb25c5", "status": "UNREVIEWED_METADATA_ONLY"}
+]
